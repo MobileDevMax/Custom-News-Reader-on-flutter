@@ -1,0 +1,213 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(NewsApp());
+
+class NewsApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Custom News Reader',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  final List<Article> articles = [
+    Article(
+        title: 'Breaking News: Flutter 3.0 Released',
+        description:
+            'Flutter 3.0 comes with new features and improvements.',
+        imageUrl:
+            'https://flutter.dev/images/flutter-logo-sharing.png',
+        category: 'Technology'),
+    Article(
+        title: 'Sports Update: Local Team Wins',
+        description: 'The local team secured a victory in the final match.',
+        imageUrl:
+            'https://upload.wikimedia.org/wikipedia/commons/7/7a/Soccer_ball_icon.svg',
+        category: 'Sports'),
+    Article(
+        title: 'Economy: Market Hits All-Time High',
+        description:
+            'Stocks soared as economic outlook remains positive.',
+        imageUrl:
+            'https://images.unsplash.com/photo-1555730677-3457cdf5b3be',
+        category: 'Economy'),
+  ];
+
+  final List<String> categories = [
+    'Technology',
+    'Sports',
+    'Economy',
+    'Science',
+    'Health',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('News & Collections'),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 60,
+            child: ListView.builder(
+              padding: EdgeInsets.all(8),
+              scrollDirection: Axis.horizontal,
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final category = categories[index];
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CategoryNewsPage(
+                            category: category,
+                            articles: articles
+                                .where((a) => a.category == category)
+                                .toList(),
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text(category),
+                  ),
+                );
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: articles.length,
+              itemBuilder: (context, index) {
+                final article = articles[index];
+                return Card(
+                  margin: EdgeInsets.all(8),
+                  child: ListTile(
+                    leading: Image.network(
+                      article.imageUrl,
+                      width: 100,
+                      fit: BoxFit.cover,
+                    ),
+                    title: Text(article.title),
+                    subtitle: Text(article.description),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ArticleDetailPage(article: article),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class Article {
+  final String title;
+  final String description;
+  final String imageUrl;
+  final String category;
+
+  Article({
+    required this.title,
+    required this.description,
+    required this.imageUrl,
+    required this.category,
+  });
+}
+
+class ArticleDetailPage extends StatelessWidget {
+  final Article article;
+
+  const ArticleDetailPage({Key? key, required this.article}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(article.title),
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.network(article.imageUrl),
+            SizedBox(height: 16),
+            Text(
+              article.title,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(article.description),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CategoryNewsPage extends StatelessWidget {
+  final String category;
+  final List<Article> articles;
+
+  const CategoryNewsPage({Key? key, required this.category, required this.articles}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Category: $category'),
+      ),
+      body: articles.isEmpty
+          ? Center(child: Text('No articles in this category.'))
+          : ListView.builder(
+              itemCount: articles.length,
+              itemBuilder: (context, index) {
+                final article = articles[index];
+                return Card(
+                  margin: EdgeInsets.all(8),
+                  child: ListTile(
+                    leading: Image.network(
+                      article.imageUrl,
+                      width: 100,
+                      fit: BoxFit.cover,
+                    ),
+                    title: Text(article.title),
+                    subtitle: Text(article.description),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ArticleDetailPage(article: article),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
